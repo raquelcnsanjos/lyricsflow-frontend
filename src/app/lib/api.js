@@ -1,5 +1,3 @@
-// API client (/api → localhost:8080)
-
 const BASE = "/api";
 
 async function get(path) {
@@ -27,91 +25,55 @@ async function post(path, body) {
   }
 }
 
-/**
- * POST /auth/login
- * @returns {{ ok, data: { userId, username, token } } | { ok: false }}
- */
 export async function loginUser(username, password) {
   return post("/auth/login", { username, password });
 }
 
-/**
- * GET /auth/user/{userId}
- * @returns {UserResponse | null}
- * UserResponse: { id, username, email, avatar, goal, level, levelDefinedByTest, createdAt }
- */
 export async function getUser(userId) {
   return get(`/auth/user/${userId}`);
 }
 
-/**
- * GET /songs/search?title=
- * @returns {SongResponse[]}
- * SongResponse: { id, title, artist, album, year, youtubeId, goal, level }
- */
 export async function searchSongs(title = "") {
-  const result = await get(`/songs/search?title=${encodeURIComponent(title)}`);
+  const path =
+    title.trim() === ""
+      ? "/songs"
+      : `/songs/search/title?title=${encodeURIComponent(title)}`;
+  const result = await get(path);
   return result ?? [];
 }
 
-/**
- * GET /songs/{songId}
- * @returns {SongResponse | null}
- */
 export async function getSong(songId) {
   return get(`/songs/${songId}`);
 }
 
-/**
- * GET /lyrics/song/{songId}
- * @returns {LyricsLineResponse[]}
- * LyricsLineResponse: { id, songId, lineNum, english, englishMask, portuguese }
- */
 export async function getSongLyrics(songId) {
   const result = await get(`/lyrics/song/${songId}`);
   return result ?? [];
 }
 
-/**
- * GET /dashboard/user/{userId}/progress
- * @returns {UserProgressResponse | null}
- * UserProgressResponse: { id, userId, tasksCompleted, wordsLearned, flashCardsProgress, updatedAt }
- */
 export async function getUserProgress(userId) {
   return get(`/dashboard/user/${userId}/progress`);
 }
 
-/**
- * GET /tasks/user/{userId}
- * @returns {TaskResponse[]}
- */
 export async function getUserTasks(userId) {
   const result = await get(`/tasks/user/${userId}`);
   return result ?? [];
 }
 
-/**
- * GET /flashcards/user/{userId}/vocabulary
- * @returns {FlashcardResponse[]}
- */
 export async function getUserVocabulary(userId) {
   const result = await get(`/flashcards/user/${userId}/vocabulary`);
   return result ?? [];
 }
 
-/**
- * GET /flashcards/user/{userId}/due-reviews
- * @returns {FlashcardResponse[]}
- */
 export async function getDueReviews(userId) {
   const result = await get(`/flashcards/user/${userId}/due-reviews`);
   return result ?? [];
 }
 
-/**
- * POST /flashcards/user/{userId}/word?word=...
- * @returns {FlashcardResponse | null}
- */
+export async function getNextFlashcard(userId) {
+  return get(`/api/flashcards/review/${userId}/next`);
+}
+
 export async function addWord(userId, word) {
   try {
     const res = await fetch(
@@ -127,10 +89,6 @@ export async function addWord(userId, word) {
   }
 }
 
-/**
- * PUT /flashcards/{flashcardId}/review?isCorrect=true/false
- * @returns {FlashcardResponse | null}
- */
 export async function reviewFlashcard(flashcardId, isCorrect) {
   try {
     const res = await fetch(
@@ -146,10 +104,6 @@ export async function reviewFlashcard(flashcardId, isCorrect) {
   }
 }
 
-/**
- * normaliza LyricsLineResponse[] pra o formato usado pelos construtores:
- * { lineIndex, original, translation }
- */
 export function normalizeLyrics(backendLines) {
   return [...backendLines]
     .sort((a, b) => (a.lineNum ?? 0) - (b.lineNum ?? 0))
@@ -160,14 +114,17 @@ export function normalizeLyrics(backendLines) {
     }));
 }
 
-export function enrichSong(song, lyrics = []) {
+export function enrichSong(song) {
+  const rawLines = (song.lyrics ?? "")
+    .split("\n")
+    .filter((l) => l.trim() !== "");
   return {
     ...song,
     coverUrl: `https://picsum.photos/seed/song${song.id}/400/400`,
-    activityTypes: ["fill_blank", "multiple_choice", "translate"],
-    lyrics: normalizeLyrics(lyrics),
-    durationSec: null,
-    genre: null,
-    tags: [],
+    lyrics: rawLines.map((line, i) => ({
+      lineIndex: i,
+      original: line,
+      translation: "",
+    })),
   };
 }

@@ -18,7 +18,7 @@ import {
   Visibility,
   VisibilityOff,
   MusicNote,
-  Person,
+  Email,
   Lock,
 } from "@mui/icons-material";
 import Link from "next/link";
@@ -28,7 +28,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "1";
 
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,29 +43,21 @@ function LoginContent() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ email, password }),
       });
 
       if (!res.ok) {
         setError(
           res.status === 401
-            ? "Usuário ou senha inválidos"
+            ? "E-mail ou senha inválidos"
             : "Erro ao fazer login",
         );
         setLoading(false);
         return;
       }
 
-      // AuthResponse: { userId, username, token }
-      const auth = await res.json();
+      const user = await res.json();
 
-      // Fetch pra persistir level, avatar, goal, etc.
-      const userRes = await fetch(`/api/auth/user/${auth.userId}`);
-      const user = userRes.ok
-        ? await userRes.json()
-        : { id: auth.userId, username: auth.username };
-
-      localStorage.setItem("token", auth.token);
       localStorage.setItem("user", JSON.stringify(user));
 
       router.push("/");
@@ -86,7 +78,6 @@ function LoginContent() {
         overflow: "hidden",
       }}
     >
-      {/* Background */}
       <Box
         sx={{
           position: "absolute",
@@ -101,7 +92,6 @@ function LoginContent() {
         }}
       />
 
-      {/* Gradient */}
       <Box
         sx={{
           position: "absolute",
@@ -112,7 +102,6 @@ function LoginContent() {
         }}
       />
 
-      {/* Login card */}
       <Paper
         elevation={24}
         sx={{
@@ -128,7 +117,6 @@ function LoginContent() {
           border: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        {/* Logo */}
         <Box sx={{ textAlign: "center", mb: 4 }}>
           <Box
             sx={{
@@ -163,7 +151,6 @@ function LoginContent() {
           </Typography>
         </Box>
 
-        {/* Form */}
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -171,15 +158,16 @@ function LoginContent() {
         >
           <TextField
             fullWidth
-            label="Usuário ou e-mail"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            label="E-mail"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Person sx={{ color: "text.secondary" }} />
+                    <Email sx={{ color: "text.secondary" }} />
                   </InputAdornment>
                 ),
               },
@@ -298,7 +286,6 @@ function LoginContent() {
           </Button>
         </Box>
 
-        {/* Registro */}
         <Typography
           variant="body2"
           color="text.secondary"

@@ -13,20 +13,10 @@ import {
   Grid,
   CircularProgress,
 } from "@mui/material";
-import {
-  ArrowBack,
-  PlayArrow,
-  Translate,
-  Star,
-  MusicNote,
-} from "@mui/icons-material";
+import { ArrowBack, PlayArrow, MusicNote } from "@mui/icons-material";
 import Link from "next/link";
-import {
-  LEVEL_LABELS,
-  LEVEL_COLORS,
-  getActivitiesForSong,
-} from "../../lib/mockData";
-import { getSong, getSongLyrics, enrichSong } from "../../lib/api";
+import { getActivitiesForSong } from "../../lib/mockData";
+import { getSong, enrichSong } from "../../lib/api";
 
 const activityIcons = { fill_blank: "✏️", multiple_choice: "🎯" };
 const activityDescriptions = {
@@ -38,15 +28,11 @@ export default function SongDetailPage() {
   const { id } = useParams();
   const [song, setSong] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showTranslation, setShowTranslation] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const [songData, lyricsData] = await Promise.all([
-        getSong(id),
-        getSongLyrics(id),
-      ]);
-      if (songData) setSong(enrichSong(songData, lyricsData));
+      const songData = await getSong(id);
+      if (songData) setSong(enrichSong(songData));
       setLoading(false);
     }
     load();
@@ -72,7 +58,6 @@ export default function SongDetailPage() {
     );
 
   const activities = getActivitiesForSong(song);
-  const levelColor = LEVEL_COLORS[song.level] ?? "#1DB954";
 
   return (
     <Box sx={{ maxWidth: 1100, mx: "auto" }}>
@@ -86,7 +71,6 @@ export default function SongDetailPage() {
       </Button>
 
       <Grid container spacing={4}>
-        {/* Coluna esquerda: capa + atividades */}
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper
             sx={{
@@ -107,21 +91,9 @@ export default function SongDetailPage() {
                 {song.title}
               </Typography>
               <Typography color="text.secondary" sx={{ mb: 2 }}>
-                {[song.artist, song.album, song.year]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {song.artist}
               </Typography>
               <Stack direction="row" gap={1}>
-                <Chip
-                  icon={<Star sx={{ fontSize: 14 }} />}
-                  label={LEVEL_LABELS[song.level] ?? song.level}
-                  size="small"
-                  sx={{
-                    bgcolor: `${levelColor}18`,
-                    color: levelColor,
-                    fontWeight: 600,
-                  }}
-                />
                 {song.goal && (
                   <Chip
                     icon={<MusicNote sx={{ fontSize: 14 }} />}
@@ -181,7 +153,6 @@ export default function SongDetailPage() {
           </Stack>
         </Grid>
 
-        {/* Coluna direita: letra */}
         <Grid size={{ xs: 12, md: 8 }}>
           <Paper
             sx={{
@@ -195,33 +166,12 @@ export default function SongDetailPage() {
               sx={{
                 px: 3,
                 py: 2,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
                 borderBottom: "1px solid rgba(255,255,255,0.06)",
               }}
             >
               <Typography variant="subtitle1" fontWeight={700}>
                 Letra
               </Typography>
-              <Button
-                size="small"
-                startIcon={<Translate sx={{ fontSize: 16 }} />}
-                onClick={() => setShowTranslation(!showTranslation)}
-                sx={{
-                  borderRadius: 50,
-                  textTransform: "none",
-                  fontSize: "0.8rem",
-                  color: showTranslation ? "#1DB954" : "text.secondary",
-                  border: `1px solid ${showTranslation ? "#1DB954" : "rgba(255,255,255,0.1)"}`,
-                  bgcolor: showTranslation
-                    ? "rgba(29,185,84,0.1)"
-                    : "transparent",
-                  "&:hover": { borderColor: "#1DB954", color: "#1DB954" },
-                }}
-              >
-                Tradução
-              </Button>
             </Box>
             <Box sx={{ p: 3 }}>
               {song.lyrics.map((line, i) => (
@@ -237,15 +187,6 @@ export default function SongDetailPage() {
                   <Typography variant="body2" sx={{ lineHeight: 1.7 }}>
                     {line.original}
                   </Typography>
-                  {showTranslation && (
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ display: "block" }}
-                    >
-                      {line.translation}
-                    </Typography>
-                  )}
                 </Box>
               ))}
             </Box>

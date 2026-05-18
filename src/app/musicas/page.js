@@ -16,34 +16,40 @@ import {
 } from "@mui/material";
 import { Search, MusicNote, PlayArrow } from "@mui/icons-material";
 import Link from "next/link";
-import { LEVEL_LABELS, LEVEL_COLORS } from "../lib/mockData";
 import { searchSongs } from "../lib/api";
+
+const GOAL_LABELS = { TRAVEL: "Viagem", STUDY: "Estudo", LEISURE: "Lazer" };
+const GOAL_COLORS = { TRAVEL: "#64B5F6", STUDY: "#FFB74D", LEISURE: "#1DB954" };
 
 export default function MusicasPage() {
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [levelFilter, setLevelFilter] = useState("all");
+  const [goalFilter, setGoalFilter] = useState("all");
 
   useEffect(() => {
-    searchSongs("").then((data) => {
-      setSongs(data);
-      setLoading(false);
-    });
-  }, []);
+    if (search.trim() === "") {
+      setLoading(true);
+      searchSongs("").then((data) => {
+        setSongs(Array.isArray(data) ? data : []);
+        setLoading(false);
+      });
+    } else {
+      setLoading(true);
+      searchSongs(search).then((data) => {
+        setSongs(Array.isArray(data) ? data : []);
+        setLoading(false);
+      });
+    }
+  }, [search]);
 
   const filtered = songs.filter((s) => {
-    const matchesSearch =
-      search.trim() === "" ||
-      s.title.toLowerCase().includes(search.toLowerCase()) ||
-      s.artist.toLowerCase().includes(search.toLowerCase());
-    const matchesLevel = levelFilter === "all" || s.level === levelFilter;
-    return matchesSearch && matchesLevel;
+    const matchesGoal = goalFilter === "all" || s.goal === goalFilter;
+    return matchesGoal;
   });
 
   return (
     <Box>
-      {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" fontWeight={700} gutterBottom>
           🎵 Músicas
@@ -53,7 +59,6 @@ export default function MusicasPage() {
         </Typography>
       </Box>
 
-      {/* Search + filter bar */}
       <Box
         sx={{
           display: "flex",
@@ -93,9 +98,9 @@ export default function MusicasPage() {
         />
 
         <ToggleButtonGroup
-          value={levelFilter}
+          value={goalFilter}
           exclusive
-          onChange={(_, v) => v && setLevelFilter(v)}
+          onChange={(_, v) => v && setGoalFilter(v)}
           size="small"
           sx={{
             "& .MuiToggleButton-root": {
@@ -114,13 +119,12 @@ export default function MusicasPage() {
           }}
         >
           <ToggleButton value="all">Todos</ToggleButton>
-          <ToggleButton value="A">Beginner</ToggleButton>
-          <ToggleButton value="B1">Intermediate</ToggleButton>
-          <ToggleButton value="B2">Advanced</ToggleButton>
+          <ToggleButton value="TRAVEL">Viagem</ToggleButton>
+          <ToggleButton value="STUDY">Estudo</ToggleButton>
+          <ToggleButton value="LEISURE">Lazer</ToggleButton>
         </ToggleButtonGroup>
       </Box>
 
-      {/* Results count */}
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
           <CircularProgress sx={{ color: "#1DB954" }} />
@@ -132,7 +136,6 @@ export default function MusicasPage() {
         </Typography>
       )}
 
-      {/* Song grid */}
       {!loading && (
         <Grid container spacing={2.5}>
           {filtered.map((song) => {
@@ -160,14 +163,12 @@ export default function MusicasPage() {
                     },
                   }}
                 >
-                  {/* Cover */}
                   <Box sx={{ position: "relative" }}>
                     <Avatar
                       src={coverUrl}
                       variant="square"
                       sx={{ width: "100%", height: 180, borderRadius: 0 }}
                     />
-                    {/* Play overlay */}
                     <Box
                       className="play-overlay"
                       sx={{
@@ -196,24 +197,24 @@ export default function MusicasPage() {
                       </Box>
                     </Box>
 
-                    {/* Level badge */}
-                    <Chip
-                      label={LEVEL_LABELS[song.level]}
-                      size="small"
-                      sx={{
-                        position: "absolute",
-                        top: 10,
-                        left: 10,
-                        bgcolor: `${LEVEL_COLORS[song.level]}22`,
-                        color: LEVEL_COLORS[song.level],
-                        border: `1px solid ${LEVEL_COLORS[song.level]}55`,
-                        fontWeight: 600,
-                        backdropFilter: "blur(8px)",
-                      }}
-                    />
+                    {song.goal && (
+                      <Chip
+                        label={GOAL_LABELS[song.goal] ?? song.goal}
+                        size="small"
+                        sx={{
+                          position: "absolute",
+                          top: 10,
+                          left: 10,
+                          bgcolor: `${GOAL_COLORS[song.goal] ?? "#888"}22`,
+                          color: GOAL_COLORS[song.goal] ?? "#888",
+                          border: `1px solid ${GOAL_COLORS[song.goal] ?? "#888"}55`,
+                          fontWeight: 600,
+                          backdropFilter: "blur(8px)",
+                        }}
+                      />
+                    )}
                   </Box>
 
-                  {/* Info */}
                   <Box
                     sx={{
                       p: 2.5,
@@ -234,7 +235,7 @@ export default function MusicasPage() {
                         sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                       >
                         <MusicNote sx={{ fontSize: 14 }} />
-                        {song.artist} · {song.year}
+                        {song.artist}
                       </Typography>
                     </Box>
                   </Box>

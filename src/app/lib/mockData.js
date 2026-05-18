@@ -1,12 +1,14 @@
-// Constantes de nivel - correspondem ao enum LanguageLevel do backend (A, B1, B2)
 export const LEVEL_LABELS = {
-  A: "Beginner",
-  B1: "Intermediate",
-  B2: "Advanced",
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
 };
-export const LEVEL_COLORS = { A: "#1DB954", B1: "#FFB74D", B2: "#BB86FC" };
+export const LEVEL_COLORS = {
+  BEGINNER: "#1DB954",
+  INTERMEDIATE: "#FFB74D",
+  ADVANCED: "#BB86FC",
+};
 
-/** Preencha os espacos: esconde 1 palavra de conteudo por linha */
 function buildFillBlankQuestion(line) {
   const words = line.original.split(" ");
   const candidates = words
@@ -26,7 +28,6 @@ function buildFillBlankQuestion(line) {
   };
 }
 
-/** Multipla escolha: dado o verso em PT, escolhe o verso correto em EN */
 function buildMultipleChoiceQuestion(line, allLines) {
   const correct = line.original;
   const distractors = allLines
@@ -45,10 +46,6 @@ function buildMultipleChoiceQuestion(line, allLines) {
   };
 }
 
-/**
- * Retorna as atividades disponiveis para uma musica.
- * Recebe o objeto de musica.
- */
 export function getActivitiesForSong(song) {
   const lyrics = song.lyrics ?? [];
   const pool = lyrics.slice(0, 6);

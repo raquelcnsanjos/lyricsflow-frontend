@@ -76,7 +76,6 @@ export default function LayoutClient({ children }) {
     >
       <CssBaseline />
 
-      {/* APP BAR */}
       <AppBar
         position="fixed"
         elevation={0}
@@ -134,7 +133,6 @@ export default function LayoutClient({ children }) {
         </Toolbar>
       </AppBar>
 
-      {/* SIDEBAR */}
       <Drawer
         variant="permanent"
         sx={{
@@ -151,7 +149,6 @@ export default function LayoutClient({ children }) {
       >
         <Toolbar />
 
-        {/* User info */}
         {user && (
           <Box sx={{ px: 2.5, py: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -178,7 +175,6 @@ export default function LayoutClient({ children }) {
 
         <Divider sx={{ borderColor: "rgba(255,255,255,0.06)" }} />
 
-        {/* Nav links */}
         <List sx={{ px: 1.5, py: 1, flex: 1 }}>
           {navItems.map((item) => {
             const active = pathname === item.href;
@@ -221,7 +217,6 @@ export default function LayoutClient({ children }) {
           })}
         </List>
 
-        {/* Bottom branding */}
         <Box sx={{ p: 2, textAlign: "center" }}>
           <Typography
             variant="caption"
@@ -233,7 +228,6 @@ export default function LayoutClient({ children }) {
         </Box>
       </Drawer>
 
-      {/* MAIN CONTENT */}
       <Box
         component="main"
         sx={{

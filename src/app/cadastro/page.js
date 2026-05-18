@@ -53,19 +53,19 @@ const GOALS = [
 
 const LEVELS = [
   {
-    value: "A",
+    value: "BEGINNER",
     label: "Iniciante",
     description: "Estou começando agora",
     color: "#1DB954",
   },
   {
-    value: "B1",
+    value: "INTERMEDIATE",
     label: "Intermediário",
     description: "Entendo o básico",
     color: "#FFB74D",
   },
   {
-    value: "B2",
+    value: "ADVANCED",
     label: "Avançado",
     description: "Me viro bem",
     color: "#BB86FC",
@@ -92,7 +92,7 @@ export default function CadastroPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [goal, setGoal] = useState("STUDY");
-  const [level, setLevel] = useState("A");
+  const [level, setLevel] = useState("BEGINNER");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -150,7 +150,6 @@ export default function CadastroPage() {
         overflow: "hidden",
       }}
     >
-      {/* Background */}
       <Box
         sx={{
           position: "absolute",
@@ -173,7 +172,6 @@ export default function CadastroPage() {
         }}
       />
 
-      {/* Card */}
       <Paper
         elevation={24}
         sx={{
@@ -190,7 +188,6 @@ export default function CadastroPage() {
           border: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        {/* Logo */}
         <Box sx={{ textAlign: "center", mb: 3 }}>
           <Box
             sx={{
@@ -224,7 +221,6 @@ export default function CadastroPage() {
           </Typography>
         </Box>
 
-        {/* Stepper */}
         <Stepper
           activeStep={step}
           sx={{
@@ -248,7 +244,6 @@ export default function CadastroPage() {
           </Step>
         </Stepper>
 
-        {/* ── Step 0: basic info ── */}
         {step === 0 && (
           <Box
             component="form"
@@ -349,14 +344,12 @@ export default function CadastroPage() {
           </Box>
         )}
 
-        {/* ── Step 1: preferences ── */}
         {step === 1 && (
           <Box
             component="form"
             onSubmit={handleSubmit}
             sx={{ display: "grid", gap: 3 }}
           >
-            {/* Goal */}
             <Box>
               <Typography
                 variant="body2"
@@ -409,7 +402,6 @@ export default function CadastroPage() {
               </Box>
             </Box>
 
-            {/* Level */}
             <Box>
               <Typography
                 variant="body2"
@@ -530,7 +522,6 @@ export default function CadastroPage() {
           </Box>
         )}
 
-        {/* Link para login */}
         <Typography
           variant="body2"
           color="text.secondary"

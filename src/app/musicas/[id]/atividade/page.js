@@ -24,9 +24,8 @@ import {
 } from "@mui/icons-material";
 import Link from "next/link";
 import { getActivitiesForSong } from "../../../lib/mockData";
-import { getSong, getSongLyrics, enrichSong } from "../../../lib/api";
+import { getSong, enrichSong } from "../../../lib/api";
 
-// Normaliza string para comparação (remove pontuação, lowercase, trim)
 function normalize(str) {
   return str
     .toLowerCase()
@@ -35,7 +34,6 @@ function normalize(str) {
     .replace(/\s+/g, " ");
 }
 
-// Retorna pontuação para a resposta do usuário (0–10 pts)
 function scoreAnswer(type, question, userAnswer) {
   if (type === "fill_blank")
     return normalize(userAnswer) === normalize(question.answer) ? 10 : 0;
@@ -44,7 +42,6 @@ function scoreAnswer(type, question, userAnswer) {
   return 0;
 }
 
-//─ Componente: Preencha os Espaços
 function FillBlankQuestion({ question, onAnswer, revealed }) {
   const [val, setVal] = useState("");
   const correct = revealed
@@ -64,7 +61,6 @@ function FillBlankQuestion({ question, onAnswer, revealed }) {
         🇧🇷 {question.translation}
       </Typography>
 
-      {/* Verso com o espaço em branco */}
       <Typography
         variant="h6"
         fontWeight={500}
@@ -132,7 +128,6 @@ function FillBlankQuestion({ question, onAnswer, revealed }) {
   );
 }
 
-// ─ Componente: Múltipla Escolha
 function MultipleChoiceQuestion({ question, onAnswer, revealed }) {
   const [selected, setSelected] = useState(null);
 
@@ -232,7 +227,6 @@ function MultipleChoiceQuestion({ question, onAnswer, revealed }) {
   );
 }
 
-// ─ Mapa de componentes por tipo de atividade
 const QUESTION_COMPONENTS = {
   fill_blank: FillBlankQuestion,
   multiple_choice: MultipleChoiceQuestion,
@@ -241,7 +235,6 @@ const QUESTION_COMPONENTS = {
 const ACTIVITY_COLORS = { fill_blank: "#1DB954", multiple_choice: "#03DAC5" };
 const ACTIVITY_EMOJIS = { fill_blank: "✏️", multiple_choice: "🎯" };
 
-// ─ Página principal
 export default function AtividadePage() {
   const { id } = useParams();
   const searchParams = useSearchParams();
@@ -252,11 +245,8 @@ export default function AtividadePage() {
 
   useEffect(() => {
     async function load() {
-      const [songData, lyricsData] = await Promise.all([
-        getSong(id),
-        getSongLyrics(id),
-      ]);
-      if (songData) setSong(enrichSong(songData, lyricsData));
+      const songData = await getSong(id);
+      if (songData) setSong(enrichSong(songData));
       setLoadingData(false);
     }
     load();
@@ -320,7 +310,6 @@ export default function AtividadePage() {
       </Box>
     );
 
-  // ─ Tela de resultado final
   if (finished) {
     const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
     const grade =
@@ -349,7 +338,6 @@ export default function AtividadePage() {
             {activity.label} — {song.title}
           </Typography>
 
-          {/* Pontuação em círculo SVG */}
           <Box
             sx={{
               position: "relative",
@@ -442,13 +430,11 @@ export default function AtividadePage() {
     );
   }
 
-  // ─ Tela da questão
   const QuestionComponent = QUESTION_COMPONENTS[actType];
   const progress = questions.length > 0 ? (step / questions.length) * 100 : 0;
 
   return (
     <Box sx={{ maxWidth: 720, mx: "auto" }}>
-      {/* Cabeçalho */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
         <Button
           component={Link}
@@ -473,7 +459,6 @@ export default function AtividadePage() {
         />
       </Box>
 
-      {/* Barra de progresso */}
       <LinearProgress
         variant="determinate"
         value={progress}
@@ -486,7 +471,6 @@ export default function AtividadePage() {
         }}
       />
 
-      {/* Card da questão */}
       <Paper
         sx={{
           p: 4,

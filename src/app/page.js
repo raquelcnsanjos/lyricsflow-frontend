@@ -85,7 +85,6 @@ export default function Home() {
 
   return (
     <Box>
-      {/* Hero greeting */}
       <Box sx={{ mb: 4 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
           {user && (
@@ -106,7 +105,6 @@ export default function Home() {
         </Box>
       </Box>
 
-      {/* Stats row */}
       <Grid container spacing={2} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 4 }}>
           <Paper
@@ -234,7 +232,6 @@ export default function Home() {
         </Grid>
       </Grid>
 
-      {/* Quick actions */}
       <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
         Acesso Rápido
       </Typography>
